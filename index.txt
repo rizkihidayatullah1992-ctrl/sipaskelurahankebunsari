@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPAS Kel. Kebun Sari</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #ffeb3b; 
+            --secondary-color: #4caf50; 
+            --dark-color: #333;
+            --sidebar-bg: #2d3436;
+        }
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+        
+        /* Tema Gelap (Dark Mode) - Sempurna untuk semua teks */
+        body.dark-mode { 
+            --dark-color: #f8f9fa; 
+            background-color: #121212 !important; 
+            color: #e0e0e0; 
+        }
+        body.dark-mode .bg-white, body.dark-mode .login-right { background-color: #1e1e1e !important; color: #e0e0e0 !important; }
+        body.dark-mode .bg-light { background-color: #2d2d2d !important; border-color: #444 !important;}
+        body.dark-mode .card, body.dark-mode .table-responsive, body.dark-mode .modal-content { background-color: #1e1e1e !important; border-color: #333 !important; box-shadow: 0 4px 6px rgba(0,0,0,0.3) !important; color: #e0e0e0 !important; }
+        body.dark-mode .text-dark { color: #f8f9fa !important; }
+        body.dark-mode .text-muted, body.dark-mode small, body.dark-mode label { color: #aaa !important; }
+        body.dark-mode .table { color: #e0e0e0 !important; }
+        body.dark-mode .table-light, body.dark-mode .table-light th, body.dark-mode .table-light td { background-color: #2d2d2d !important; color: #fff !important; border-color: #444; }
+        body.dark-mode .table td, body.dark-mode .table th, body.dark-mode .border-bottom { border-color: #444 !important; }
+        body.dark-mode .navbar { background-color: #1e1e1e !important; border-bottom: 1px solid #333; }
+        body.dark-mode .welcome-header { background: linear-gradient(135deg, #2d3436, #1a1e21); color: #fff; }
+        
+        /* Penyesuaian form, input, filter, dan tombol (Mode Gelap) */
+        body.dark-mode .form-control, body.dark-mode .form-select, body.dark-mode textarea { background-color: #2d2d2d !important; color: #fff !important; border-color: #444 !important; }
+        body.dark-mode .form-control-custom { background-color: #2d2d2d !important; color: #fff !important; border-color: #444 !important; }
+        body.dark-mode .form-control:focus, body.dark-mode .form-select:focus, body.dark-mode .form-control-custom:focus { background-color: #333 !important; color: #fff !important; border-color: var(--secondary-color) !important; box-shadow: none; }
+        body.dark-mode .modal-header, body.dark-mode .modal-footer { border-color: #333; }
+        body.dark-mode .card-stat { background-color: #1e1e1e !important; }
+        body.dark-mode .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+        body.dark-mode h5, body.dark-mode h6 { color: #fff !important; }
+
+        /* Tambahan untuk SweetAlert Dark Mode */
+        body.dark-mode .swal2-popup { background-color: #1e1e1e !important; color: #e0e0e0 !important; }
+        body.dark-mode .swal2-title, body.dark-mode .swal2-html-container { color: #e0e0e0 !important; }
+
+        #loadingOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.8); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; }
+        body.dark-mode #loadingOverlay { background: rgba(0, 0, 0, 0.8); }
+        
+        /* Sidebar Modern & Minimalis */
+        #sidebar { 
+            min-width: 260px; 
+            max-width: 260px; 
+            min-height: 100vh; 
+            background: var(--sidebar-bg); 
+            color: white; 
+            transition: all 0.3s;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        }
+        #sidebar .sidebar-header { 
+            padding: 25px 15px; 
+            background: transparent; 
+            color: white; 
+            text-align: center; 
+            border-bottom: 1px solid rgba(255,255,255,0.05); 
+        }
+        #sidebar .sidebar-header i { color: var(--primary-color); }
+        
+        .sidebar-title { font-size: 0.85rem; line-height: 1.2; display: block; }
+        .sidebar-brand { font-size: 1.2rem; display: block; margin-top: 2px; }
+
+        #sidebar ul { padding: 15px 0; }
+        #sidebar ul li a { 
+            padding: 12px 20px; 
+            display: block; 
+            color: rgba(255,255,255,0.7); 
+            text-decoration: none; 
+            transition: 0.3s; 
+            margin: 4px 15px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+        #sidebar ul li a i { width: 25px; font-size: 1.1rem; }
+        #sidebar ul li a:hover { 
+            background: rgba(255, 255, 255, 0.05); 
+            color: white;
+            padding-left: 25px;
+        }
+        #sidebar ul li.active a { 
+            background: var(--primary-color) !important; 
+            color: var(--dark-color) !important; 
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(255, 235, 59, 0.2);
+        }
+        
+        .wrapper { display: flex; width: 100%; align-items: stretch; overflow-x: hidden; }
+        #content { flex: 1; min-width: 0; padding: 25px; transition: all 0.3s; overflow-x: hidden; }
+        
+        .btn-primary { background-color: var(--secondary-color); border-color: var(--secondary-color); color: white; }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        .animate-logo-login {
+            display: inline-block;
+            animation: floatBounce 3.5s ease-in-out infinite;
+        }
+        @keyframes floatBounce {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.08); filter: drop-shadow(0px 8px 10px rgba(76, 175, 80, 0.4)); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        .animate-text-glow {
+            background: linear-gradient(90deg, var(--secondary-color), #20c997, var(--secondary-color));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            display: inline-block;
+        }
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .card-stat { border: none; border-radius: 12px; transition: transform 0.3s, box-shadow 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .card-stat:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        
+        #loginView {
+            min-height: 100vh;
+            display: flex;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+        .login-split {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+        .login-left {
+            flex: 1.2;
+            background: linear-gradient(135deg, var(--sidebar-bg), #1a1e21);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 5% 8%;
+            position: relative;
+        }
+        .login-left::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+            background-size: 25px 25px;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .login-info-box {
+            position: relative;
+            z-index: 1;
+        }
+        .login-right {
+            flex: 1;
+            max-width: 550px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4% 5%;
+            box-shadow: -15px 0 35px rgba(0,0,0,0.05);
+            z-index: 2;
+        }
+        .form-control-custom {
+            background-color: #e9ecef; 
+            border: 1px solid #ced4da; 
+            color: #212529;
+            padding: 12px 20px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        .form-control-custom:focus {
+            background-color: #fff;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+        }
+        
+        .login-title-small { font-size: 1.1rem; letter-spacing: 0.5px; color: var(--dark-color); }
+        .login-title-brand { font-size: 2rem; line-height: 1; color: var(--secondary-color); }
+
+        .btn-black {
+            background-color: #1a1a1a;
+            color: white;
+            border: none;
+            transition: 0.3s;
+            border-radius: 12px;
+        }
+        .btn-black:hover {
+            background-color: var(--secondary-color);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .welcome-header { background: linear-gradient(135deg, var(--secondary-color), #81c784); color: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; position: relative; overflow: hidden; }
+        .welcome-header i.bg-icon { position: absolute; right: -20px; bottom: -20px; font-size: 140px; opacity: 0.1; }
+        
+        .dash-title-small { font-size: 1.5rem; display: inline-block; font-weight: 700; color: white;}
+        .dash-title-brand { font-size: 1.5rem; display: inline-block; margin-left: 8px; color: var(--primary-color); }
+
+        .clock-box { font-size: 0.9rem; font-weight: 600; background: rgba(0,0,0,0.1); padding: 5px 15px; border-radius: 20px; display: inline-block; }
+
+        .ticker-container {
+            flex-grow: 1;
+            min-width: 0;
+            margin: 0 20px;
+            max-width: 800px;
+            background: rgba(76, 175, 80, 0.08);
+            border-radius: 50px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            border: 1px solid rgba(76, 175, 80, 0.15);
+            position: relative;
+        }
+        .ticker-wrapper {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker-move 45s linear infinite; 
+        }
+        .ticker-text {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            padding-right: 30px;
+        }
+        @keyframes ticker-move {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        #themeToggleBtn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        /* MEDIA PRINT UNTUK MEMAKSA WARNA HITAM DI ATAS PUTIH SAAT DICETAK */
+        @media print {
+            #sidebar, .navbar, .btn, footer, .modal, #loadingOverlay, #app, .table-responsive, .swal2-container, #themeToggleBtn { display: none !important; }
+            body, body.dark-mode { background: white !important; margin: 0; padding: 0; color: #000 !important; }
+            body.dark-mode * { color: #000 !important; background-color: transparent !important; } 
+            #printArea { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; color: #000 !important; }
+            #printArea * { color: #000 !important; }
+            .print-area { display: block !important; }
+        }
+        #printArea { display: none; }
+
+        @media (max-width: 992px) {
+            .login-left { display: none; }
+            .login-right { max-width: 100%; align-items: center; background-color: #fff;}
+            body.dark-mode .login-right { background-color: #1e1e1e !important; }
+            .login-right > div, .login-right > form { width: 100%; max-width: 450px; }
+        }
+        @media (max-width: 768px) { 
+            #sidebar { margin-left: -260px; position: fixed; z-index: 1000; } 
+            #sidebar.active { margin-left: 0; } 
+            #content { padding: 15px; overflow-x: hidden; }
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingOverlay">
+        <div class="spinner-border text-success" role="status" style="width: 3rem; height: 3rem;"></div>
+        <p class="mt-2 fw-bold" id="loadingText">Memproses data...</p>
+    </div>
+
+    <div id="printArea" class="print-area"></div>
+
+    <div id="app">
+        <!-- Halaman Login Baru Split Layout -->
+        <div id="loginView" style="display: none;" class="animate__animated animate__fadeIn">
+            <div class="login-split w-100">
+                <!-- Sisi Kiri: Informasi Sistem -->
+                <div class="login-left">
+                    <div class="login-info-box animate__animated animate__fadeInLeft">
+                        <div class="animate-float mb-3">
+                            <i class="fas fa-server fa-3x text-warning"></i>
+                        </div>
+                        <h1 class="fw-bold mb-3" style="font-size: clamp(1.8rem, 2.5vw, 2.8rem); line-height: 1.3;">
+                            Transformasi Digital<br>Arsip Surat Kelurahan
+                        </h1>
+                        <p class="opacity-75 mb-4" style="font-size: 1.05rem; line-height: 1.6; max-width: 95%;">
+                            Tingkatkan efisiensi, keamanan, dan aksesibilitas dokumen tata usaha dengan sistem pengarsipan surat berbasis digital yang terintegrasi secara profesional dan mudah digunakan.
+                        </p>
+                        <div class="d-flex flex-wrap gap-4 mt-1">
+                            <div class="d-flex align-items-center gap-2"><i class="fas fa-shield-alt text-warning fa-lg"></i> <span class="fw-bold">Aman</span></div>
+                            <div class="d-flex align-items-center gap-2"><i class="fas fa-bolt text-warning fa-lg"></i> <span class="fw-bold">Cepat</span></div>
+                            <div class="d-flex align-items-center gap-2"><i class="fas fa-sync text-warning fa-lg"></i> <span class="fw-bold">Terintegrasi</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sisi Kanan: Form Login -->
+                <div class="login-right bg-white">
+                    <div class="w-100 animate__animated animate__fadeInRight">
+                        <div class="text-center mb-4">
+                            <div class="mb-2">
+                                <i class="fas fa-folder-open fa-3x animate-logo-login" style="color: var(--secondary-color);"></i>
+                            </div>
+                            <h3 class="fw-bold mb-0">
+                                <span class="login-title-small">SISTEM PENGARSIPAN SURAT</span><br>
+                                <span class="login-title-brand animate-text-glow">"SIPAS"</span>
+                            </h3>
+                            <p class="text-muted mt-1 mb-0">Kelurahan Kebun Sari<br>Kecamatan Amuntai Tengah</p>
+                        </div>
+                        <form id="loginForm" onsubmit="handleLogin(event)">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-muted">NAMA PENGGUNA</label>
+                                <input type="text" id="username" class="form-control form-control-custom" required placeholder="">
+                            </div>
+                            <div class="mb-4 position-relative">
+                                <label class="form-label fw-bold small text-muted">KATA SANDI</label>
+                                <div class="position-relative">
+                                    <input type="password" id="password" class="form-control form-control-custom w-100" required placeholder="" style="padding-right: 45px;">
+                                    <i class="fas fa-eye position-absolute top-50 end-0 translate-middle-y me-3 text-muted" id="togglePassword" style="cursor: pointer; font-size: 1.1rem;"></i>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-black w-100 py-2 fw-bold mt-2" id="btnLogin">MASUK KE SISTEM</button>
+                        </form>
+                        <div id="previewBadge" class="mt-3 text-center" style="display:none">
+                            <div class="alert alert-warning py-2 small border-0 fw-bold rounded-3 mb-0">Gunakan: admin / admin</div>
+                        </div>
+                        <div class="text-center mt-4">
+                            <p class="small text-muted mb-0">Copyright &copy; 2026</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mainView" style="display: none;">
+            <div class="wrapper">
+                <nav id="sidebar">
+                    <div class="sidebar-header animate__animated animate__fadeInDown">
+                         <i class="fas fa-folder-open fa-2x mb-2"></i>
+                         <div class="mb-1">
+                            <span class="sidebar-title fw-bold">SISTEM PENGARSIPAN SURAT</span>
+                            <span class="sidebar-brand fw-bold">"SIPAS"</span>
+                         </div>
+                         <small class="opacity-75">Kelurahan Kebun Sari<br>Kecamatan Amuntai Tengah</small>
+                    </div>
+                    <ul class="list-unstyled components">
+                        <li id="menu-dashboard" class="active"><a href="#" onclick="switchMenu('dashboard')"><i class="fas fa-th-large me-2"></i> Beranda</a></li>
+                        <li id="menu-masuk"><a href="#" onclick="switchMenu('masuk')"><i class="fas fa-inbox me-2"></i> Surat Masuk</a></li>
+                        <li id="menu-keluar"><a href="#" onclick="switchMenu('keluar')"><i class="fas fa-paper-plane me-2"></i> Surat Keluar</a></li>
+                        <li id="menu-filter"><a href="#" onclick="switchMenu('filter')"><i class="fas fa-layer-group me-2"></i> Filter Rekap</a></li>
+                        <li id="menu-laporan"><a href="#" onclick="switchMenu('laporan')"><i class="fas fa-print me-2"></i> Laporan</a></li>
+                        <li id="menu-pengaturan"><a href="#" onclick="switchMenu('pengaturan')"><i class="fas fa-sliders-h me-2"></i> Pengaturan</a></li>
+                        <li class="mt-5"><a href="#" onclick="handleLogout()" class="text-warning"><i class="fas fa-power-off me-2"></i> Keluar</a></li>
+                    </ul>
+                </nav>
+
+                <div id="content">
+                    <nav class="navbar navbar-expand-lg navbar-light bg-white rounded-4 shadow-sm mb-4 animate__animated animate__fadeIn">
+                        <div class="container-fluid">
+                            <button type="button" class="btn btn-light d-md-none" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                            <h5 id="pageTitle" class="mb-0 ms-2 fw-bold text-dark">Beranda</h5>
+                            
+                            <div class="ticker-container d-none d-lg-flex">
+                                <div class="ticker-wrapper">
+                                    <span class="ticker-text">
+                                        📢 Selamat datang di Sistem Pengarsipan Surat Kelurahan Kebun Sari. Sistem ini dirancang untuk mewujudkan tata kelola arsip dan administrasi persuratan yang profesional, aman, dan efisien demi mendukung pelayanan publik yang optimal. Alamat: Jl. Simpang Patmaraga II RT. 003 No. 005 Kelurahan Kebun Sari Kec. Amuntai Tengah Kab. Hulu Sungai Utara Prov. Kalimantan Selatan Kode Pos 71419
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="ms-auto d-flex align-items-center gap-3">
+                                <!-- Tombol Dark Mode -->
+                                <button id="themeToggleBtn" class="btn btn-light rounded-circle shadow-sm border" onclick="toggleTheme()">
+                                    <i class="fas fa-moon"></i>
+                                </button>
+                                <!-- Profil -->
+                                <div class="d-flex align-items-center">
+                                    <span class="me-2 fw-bold d-none d-sm-inline" id="userDisplay">Administrator</span>
+                                    <div class="bg-light p-1 rounded-circle border"><i class="fas fa-user text-muted px-2"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </nav>
+
+                    <div id="section-dashboard" class="menu-section animate__animated animate__fadeInUp">
+                        <div class="welcome-header shadow-sm">
+                            <i class="fas fa-folder-open bg-icon"></i>
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h3 class="fw-bold mb-1 d-flex align-items-center flex-wrap">
+                                        <span class="dash-title-small mb-0">SISTEM PENGARSIPAN SURAT</span>
+                                        <span class="dash-title-brand mb-0">"SIPAS"</span>
+                                    </h3>
+                                    <h5 class="mb-3 mt-1">Kelurahan Kebun Sari<br><small style="font-size: 1.1rem; opacity: 0.9;">Kecamatan Amuntai Tengah</small></h5>
+                                    <p class="mb-0 opacity-75">Selamat Datang, <span id="welcomeName" class="fw-bold">User</span>! Mari kelola arsip dengan efisien.</p>
+                                </div>
+                                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                    <div class="clock-box shadow-sm mb-2"><i class="far fa-calendar-alt me-1"></i> <span id="currentDate">Memuat...</span></div><br>
+                                    <div class="clock-box shadow-sm"><i class="far fa-clock me-1"></i> <span id="currentClock">00:00:00</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-muted mb-3"><i class="fas fa-chart-line me-2"></i>Rekapitulasi Surat Masuk</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4"><div class="card card-stat bg-white p-3 border-start border-4 border-success"><small class="text-muted">Hari Ini</small><h3 class="fw-bold mb-0 text-success" id="stat-sm-hari">0</h3></div></div>
+                            <div class="col-md-4"><div class="card card-stat bg-white p-3 border-start border-4 border-success"><small class="text-muted">Bulan Ini</small><h3 class="fw-bold mb-0 text-success" id="stat-sm-bulan">0</h3></div></div>
+                            <div class="col-md-4"><div class="card card-stat bg-white p-3 border-start border-4 border-success"><small class="text-muted">Tahun Ini</small><h3 class="fw-bold mb-0 text-success" id="stat-sm-tahun">0</h3></div></div>
+                        </div>
+
+                        <h6 class="fw-bold text-muted mb-3"><i class="fas fa-chart-line me-2"></i>Rekapitulasi Surat Keluar</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4"><div class="card card-stat bg-white p-3 border-start border-4 border-warning"><small class="text-muted">Hari Ini</small><h3 class="fw-bold mb-0 text-warning" id="stat-sk-hari">0</h3></div></div>
+                            <div class="col-md-4"><div class="card card-stat bg-white p-3 border-start border-4 border-warning"><small class="text-muted">Bulan Ini</small><h3 class="fw-bold mb-0 text-warning" id="stat-sk-bulan">0</h3></div></div>
+                            <div class="col-md-4"><div class="card card-stat bg-white p-3 border-start border-4 border-warning"><small class="text-muted">Tahun Ini</small><h3 class="fw-bold mb-0 text-warning" id="stat-sk-tahun">0</h3></div></div>
+                        </div>
+
+                        <!-- 3 GRAFIK DASHBOARD -->
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                                    <h6 class="fw-bold text-muted mb-3"><i class="fas fa-inbox me-2"></i>Grafik Surat Masuk</h6>
+                                    <canvas id="chartMasuk"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                                    <h6 class="fw-bold text-muted mb-3"><i class="fas fa-paper-plane me-2"></i>Grafik Surat Keluar</h6>
+                                    <canvas id="chartKeluar"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                                    <h6 class="fw-bold text-muted mb-3"><i class="fas fa-chart-pie me-2"></i>Perbandingan Total Dokumen</h6>
+                                    <div style="height: 300px; position: relative;">
+                                        <canvas id="chartPerbandingan"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section-masuk" style="display:none" class="menu-section animate__animated animate__fadeIn">
+                        <div class="d-flex justify-content-between align-items-center mb-3"><h5>Daftar Surat Masuk</h5><button class="btn btn-primary rounded-pill px-4" onclick="prepareAdd('SM')"><i class="fas fa-plus me-1"></i> Tambah</button></div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-5">
+                                <div class="d-flex gap-2">
+                                    <input type="text" id="search-sm" class="form-control rounded-3" placeholder="Pencarian" onkeyup="filterTable('SM')">
+                                    <button class="btn btn-dark rounded-3" onclick="filterTable('SM')"><i class="fas fa-search"></i></button>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="filter-year-sm" class="form-select rounded-3" onchange="filterTable('SM')">
+                                    <option value="">Semua Tahun</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2026">2026</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2024">2024</option>
+                                    <option value="2023">2023</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive bg-white rounded-4 shadow-sm p-3"><table class="table table-hover small"><thead class="table-light"><tr><th>Tanggal</th><th>No Surat</th><th>Perihal</th><th>Asal</th><th>File</th><th>Aksi</th></tr></thead><tbody id="table-sm"></tbody></table></div>
+                    </div>
+
+                    <div id="section-keluar" style="display:none" class="menu-section animate__animated animate__fadeIn">
+                        <div class="d-flex justify-content-between align-items-center mb-3"><h5>Daftar Surat Keluar</h5><button class="btn btn-primary rounded-pill px-4" onclick="prepareAdd('SK')"><i class="fas fa-plus me-1"></i> Tambah</button></div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-5">
+                                <div class="d-flex gap-2">
+                                    <input type="text" id="search-sk" class="form-control rounded-3" placeholder="Pencarian" onkeyup="filterTable('SK')">
+                                    <button class="btn btn-dark rounded-3" onclick="filterTable('SK')"><i class="fas fa-search"></i></button>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="filter-year-sk" class="form-select rounded-3" onchange="filterTable('SK')">
+                                    <option value="">Semua Tahun</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2026">2026</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2024">2024</option>
+                                    <option value="2023">2023</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive bg-white rounded-4 shadow-sm p-3"><table class="table table-hover small"><thead class="table-light"><tr><th>Tanggal</th><th>No Surat</th><th>Perihal</th><th>Sifat</th><th>Tujuan</th><th>File</th><th>Aksi</th></tr></thead><tbody id="table-sk"></tbody></table></div>
+                    </div>
+
+                    <div id="section-filter" style="display:none" class="menu-section animate__animated animate__fadeIn">
+                        <div class="card border-0 shadow-sm p-4 rounded-4">
+                            <h5 class="fw-bold mb-3">Rekapitulasi Perihal Surat Keluar</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4"><label class="small">Periode Rekap</label><select id="fil-periode" class="form-select" onchange="updateFilterInput()"><option value="harian">Harian</option><option value="bulanan">Bulanan</option></select></div>
+                                <div class="col-md-5" id="fil-value-container">
+                                    <label class="small">Tanggal</label><input type="date" id="fil-value" class="form-control" required>
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end justify-content-end gap-2">
+                                    <button class="btn btn-primary rounded-circle" style="width: 40px; height: 40px;" onclick="viewFilterRecap()" title="Lihat"><i class="fas fa-search"></i></button>
+                                    <button class="btn btn-dark rounded-circle" style="width: 40px; height: 40px;" onclick="printFilterRecap()" title="Cetak"><i class="fas fa-print"></i></button>
+                                </div>
+                            </div>
+                            
+                            <div id="filterPreviewContainer" style="display:none;" class="mt-4">
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold mb-0">Preview Hasil Rekapitulasi</h6>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="closeFilterPreview()"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover small bg-white">
+                                        <thead class="table-light"><tr><th width="50">No</th><th>Jenis surat pelayanan</th><th width="100" class="text-center">Jumlah</th><th width="150">Keterangan</th></tr></thead>
+                                        <tbody id="table-filter-recap"></tbody>
+                                        <tfoot class="table-light fw-bold"><tr><td colspan="2" class="text-end">TOTAL KESELURUHAN</td><td class="text-center" id="fil-total-all">0</td><td></td></tr></tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section-laporan" style="display:none" class="menu-section animate__animated animate__fadeIn">
+                         <div class="card border-0 shadow-sm p-4 rounded-4">
+                            <h5 class="fw-bold mb-3">Laporan Arsip</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-3"><label class="small">Jenis</label><select id="lap-jenis" class="form-select"><option value="SuratMasuk">Surat Masuk</option><option value="SuratKeluar">Surat Keluar</option></select></div>
+                                <div class="col-md-3"><label class="small">Periode</label><select id="lap-periode" class="form-select" onchange="updateLaporanInput()"><option value="harian">Harian</option><option value="bulanan">Bulanan</option><option value="tahunan">Tahunan</option></select></div>
+                                <div class="col-md-4" id="lap-value-container"><label class="small">Tanggal</label><input type="date" id="lap-value" class="form-control" required></div>
+                                <div class="col-md-2 d-flex align-items-end justify-content-end gap-2">
+                                    <button class="btn btn-primary rounded-circle" style="width: 40px; height: 40px;" onclick="viewReport()" title="Lihat"><i class="fas fa-search"></i></button>
+                                    <button class="btn btn-dark rounded-circle" style="width: 40px; height: 40px;" onclick="printReport()" title="Cetak"><i class="fas fa-print"></i></button>
+                                </div>
+                            </div>
+                            
+                            <div id="reportPreviewContainer" class="mt-4" style="display:none;">
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold mb-0">Preview Hasil Laporan</h6>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="closeReportPreview()"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-sm small bg-white">
+                                        <thead class="table-light" id="reportPreviewHeader"></thead>
+                                        <tbody id="reportPreviewBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                         </div>
+                    </div>
+
+                    <div id="section-pengaturan" style="display:none" class="menu-section animate__animated animate__fadeIn">
+                        <div class="row g-4">
+                            <div class="col-md-6"><div class="card border-0 shadow-sm p-3 rounded-4"><h6 class="fw-bold border-bottom pb-2">Ubah Kata Sandi</h6><form onsubmit="handleUpdatePassword(event)"><input type="password" id="set-new-pass" class="form-control mb-2 rounded-pill px-3" placeholder="" required><button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Simpan</button></form></div></div>
+                            <div class="col-md-6"><div class="card border-0 shadow-sm p-3 rounded-4"><h6 class="fw-bold border-bottom pb-2">Warna Aplikasi</h6><div class="row"><div class="col-6"><label class="small mb-1">Primer</label><input type="color" id="set-color-p" class="form-control-color w-100 border-0" onchange="updateThemePreview()"></div><div class="col-6"><label class="small mb-1">Sekunder</label><input type="color" id="set-color-s" class="form-control-color w-100 border-0" onchange="updateThemePreview()"></div></div><button onclick="saveThemeSettings()" class="btn btn-sm btn-dark mt-3 rounded-pill px-3">Simpan Warna</button></div></div>
+                            <div class="col-12"><div class="card border-0 shadow-sm p-3 rounded-4"><h6 class="fw-bold border-bottom pb-2">Penandatangan Laporan</h6><div class="row g-2"><div class="col-md-2"><input type="text" id="set-lurah-nama" class="form-control rounded-pill px-3" placeholder="Nama Lurah"></div><div class="col-md-2"><input type="text" id="set-lurah-pangkat" class="form-control rounded-pill px-3" placeholder="Pangkat/Gol."></div><div class="col-md-2"><input type="text" id="set-lurah-nip" class="form-control rounded-pill px-3" placeholder="NIP"></div><div class="col-md-2"><input type="text" id="set-tempat" class="form-control rounded-pill px-3" placeholder="Tempat"></div><div class="col-md-2"><input type="date" id="set-tanggal-cetak" class="form-control rounded-pill px-3"></div><div class="col-md-2"><button onclick="saveSignatureSettings()" class="btn btn-primary w-100 rounded-pill">Simpan</button></div></div></div></div>
+                        </div>
+                    </div>
+
+                    <footer class="text-center mt-5 mb-4 animate__animated animate__fadeIn"></footer>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="modalSM" tabindex="-1"><div class="modal-dialog"><div class="modal-content border-0 shadow-lg rounded-4"><form id="formSM" onsubmit="handleSubmitSM(event)"><div class="modal-header border-0"><h5 id="modalTitleSM" class="fw-bold">Surat Masuk</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="sm-id"><div class="mb-2"><label class="small">Tgl Terima</label><input type="date" id="sm-tanggal" class="form-control rounded-pill" required></div><div class="mb-2"><label class="small">Nomor Surat</label><input type="text" id="sm-nomor" class="form-control rounded-pill" required></div><div class="mb-2"><label class="small">Perihal</label><input type="text" id="sm-perihal" class="form-control rounded-pill" required></div><div class="mb-2"><label class="small">Asal</label><input type="text" id="sm-asal" class="form-control rounded-pill" required></div><div class="mb-2"><label class="small">Ket</label><textarea id="sm-ket" class="form-control rounded-3"></textarea></div><div class="mb-2"><label class="small">File</label><input type="file" id="sm-file" class="form-control rounded-pill"></div></div><div class="modal-footer border-0"><button type="submit" class="btn btn-primary w-100 rounded-pill" id="btnSubmitSM">SIMPAN</button></div></form></div></div></div>
+    
+    <div class="modal fade" id="modalSK" tabindex="-1"><div class="modal-dialog"><div class="modal-content border-0 shadow-lg rounded-4"><form id="formSK" onsubmit="handleSubmitSK(event)"><div class="modal-header border-0"><h5 id="modalTitleSK" class="fw-bold">Surat Keluar</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="sk-id"><div class="row"><div class="col-6 mb-2"><label class="small">Tgl Keluar</label><input type="date" id="sk-tanggal" class="form-control rounded-pill" required></div><div class="col-6 mb-2"><label class="small">No Surat</label><input type="text" id="sk-nomor" class="form-control rounded-pill" required></div></div><div class="mb-2"><label class="small">Perihal</label>
+        <select id="sk-perihal" class="form-select rounded-pill" required>
+            <option value="" disabled selected>Pilih Perihal</option>
+            <option value="Surat Keterangan Ahli Waris">Surat Keterangan Ahli Waris</option>
+            <option value="Surat Keterangan Belum Bekerja">Surat Keterangan Belum Bekerja</option>
+            <option value="Surat Keterangan Belum Memiliki Rumah">Surat Keterangan Belum Memiliki Rumah</option>
+            <option value="Surat Keterangan Belum Pernah Menikah">Surat Keterangan Belum Pernah Menikah</option>
+            <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+            <option value="Surat Keterangan Janda/Duda">Surat Keterangan Janda/Duda</option>
+            <option value="Surat Keterangan Kehilangan">Surat Keterangan Kehilangan</option>
+            <option value="Surat Keterangan Kematian">Surat Keterangan Kematian</option>
+            <option value="Surat Keterangan Kurang Mampu">Surat Keterangan Kurang Mampu</option>
+            <option value="Surat Keterangan Mengumpulkan Orang banyak">Surat Keterangan Mengumpulkan Orang banyak</option>
+            <option value="Surat Keterangan Nikah">Surat Keterangan Nikah</option>
+            <option value="Surat Keterangan Orang yang Sama/Beda Nama">Surat Keterangan Orang yang Sama/Beda Nama</option>
+            <option value="Surat Keterangan Penghasilan Orang Tua">Surat Keterangan Penghasilan Orang Tua</option>
+            <option value="Surat Keterangan Penguburan">Surat Keterangan Penguburan</option>
+            <option value="Surat Keterangan Tanah">Surat Keterangan Tanah</option>
+            <option value="Surat Keterangan Tidak Mampu">Surat Keterangan Tidak Mampu</option>
+            <option value="Surat Keterangan Tidak Punya Penghasilan">Surat Keterangan Tidak Punya Penghasilan</option>
+            <option value="Surat Keterangan Usaha">Surat Keterangan Usaha</option>
+            <option value="Surat Umum, Ketatausahaan, Administrasi Pegawai (SK, Surat cuti dll) dan Keuangan">Surat Umum, Ketatausahaan, Administrasi Pegawai (SK, Surat cuti dll) dan Keuangan</option>
+        </select>
+    </div><div class="mb-2"><label class="small">Pengolah</label><select id="sk-pengolah" class="form-select rounded-pill"><option value="Sekretariat">Sekretariat</option><option value="Kasi Pemerintahan, Ketenteraman dan Ketertiban">Kasi Pemerintahan, Ketenteraman dan Ketertiban</option><option value="Kasi Pembangunan dan Kemasyarakatan">Kasi Pembangunan dan Kemasyarakatan</option></select></div><div class="row"><div class="col-6 mb-2"><label class="small">Sifat</label><select id="sk-sifat" class="form-select rounded-pill"><option value="Biasa">Biasa</option><option value="Penting">Penting</option><option value="Segera">Segera</option></select></div><div class="col-6 mb-2"><label class="small">Tujuan</label><input type="text" id="sk-tujuan" class="form-control rounded-pill" required></div></div><div class="mb-2"><label class="small">File</label><input type="file" id="sk-file" class="form-control rounded-pill"></div></div><div class="modal-footer border-0"><button type="submit" class="btn btn-primary w-100 rounded-pill" id="btnSubmitSK">SIMPAN</button></div></form></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+        let mockDB = { sm: [], sk: [], settings: { app_primary_color: '#ffeb3b', app_secondary_color: '#4caf50' } };
+        let currentData = { sm: [], sk: [] };
+        let charts = {};
+
+        const perihalOptions = [
+            "Surat Keterangan Ahli Waris",
+            "Surat Keterangan Belum Bekerja",
+            "Surat Keterangan Belum Memiliki Rumah",
+            "Surat Keterangan Belum Pernah Menikah",
+            "Surat Keterangan Domisili",
+            "Surat Keterangan Janda/Duda",
+            "Surat Keterangan Kehilangan",
+            "Surat Keterangan Kematian",
+            "Surat Keterangan Kurang Mampu",
+            "Surat Keterangan Mengumpulkan Orang banyak",
+            "Surat Keterangan Nikah",
+            "Surat Keterangan Orang yang Sama/Beda Nama",
+            "Surat Keterangan Penghasilan Orang Tua",
+            "Surat Keterangan Penguburan",
+            "Surat Keterangan Tanah",
+            "Surat Keterangan Tidak Mampu",
+            "Surat Keterangan Tidak Punya Penghasilan",
+            "Surat Keterangan Usaha",
+            "Surat Umum, Ketatausahaan, Administrasi Pegawai (SK, Surat cuti dll) dan Keuangan"
+        ];
+
+        window.onload = function() {
+            initTheme();
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Logika ikon show/hide password
+            const togglePassword = document.getElementById('togglePassword');
+            if (togglePassword) {
+                togglePassword.addEventListener('click', function() {
+                    const passInput = document.getElementById('password');
+                    if (passInput.type === 'password') {
+                        passInput.type = 'text';
+                        this.classList.remove('fa-eye');
+                        this.classList.add('fa-eye-slash');
+                    } else {
+                        passInput.type = 'password';
+                        this.classList.remove('fa-eye-slash');
+                        this.classList.add('fa-eye');
+                    }
+                });
+            }
+            
+            if (typeof google === 'undefined') {
+                const savedSettings = localStorage.getItem('app_settings_mock');
+                if(savedSettings) { mockDB.settings = JSON.parse(savedSettings); }
+                applySettings(mockDB.settings);
+            }
+
+            checkLoginState();
+            if (typeof google === 'undefined') {
+                document.getElementById('previewBadge').style.display = 'block';
+                mockDB.sm = [{id:'1',tanggal:'2026-02-08',nomor_surat:'001/SM',perihal:'Undangan Rapat',asal_surat:'Kecamatan',keterangan:'Penting',file_url:'#'}];
+                mockDB.sk = [{id:'1',tanggal:'2026-02-08',nomor_surat:'002/SK',perihal:'Surat Umum, Ketatausahaan, Administrasi Pegawai (SK, Surat cuti dll) dan Keuangan',sifat:'Biasa',tujuan:'Kecamatan',file_url:'#'}];
+                if(!mockDB.settings.lurah_nama) {
+                    mockDB.settings = { ...mockDB.settings, lurah_nama:'Drs. H. Ahmad', lurah_pangkat: 'Pembina / IV a', lurah_nip:'198001012005011001', tempat_cetak:'Banjarmasin', tanggal_cetak: '' };
+                }
+                currentData = mockDB;
+                renderStats(null);
+            } else { loadDashboard(); }
+        };
+
+        // Tema Gelap Terang dengan Adaptasi Chart
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            localStorage.setItem('sipas_theme', isDark ? 'dark' : 'light');
+            
+            const icon = document.querySelector('#themeToggleBtn i');
+            if (isDark) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                icon.style.color = '#ffeb3b';
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                icon.style.color = 'inherit';
+            }
+            
+            // Perbarui warna legend pada grafik Donat agar tetap kontras
+            if(charts.m) charts.m.update();
+            if(charts.k) charts.k.update();
+            if(charts.p) {
+                charts.p.options.plugins.legend.labels.color = isDark ? '#e0e0e0' : '#333';
+                charts.p.update();
+            }
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('sipas_theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                const icon = document.querySelector('#themeToggleBtn i');
+                if(icon) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    icon.style.color = '#ffeb3b';
+                }
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if(document.getElementById('currentDate')) document.getElementById('currentDate').innerText = dateStr;
+            if(document.getElementById('currentClock')) document.getElementById('currentClock').innerText = timeStr;
+        }
+
+        function checkLoginState() {
+            const session = localStorage.getItem('eb_session');
+            if (session) { currentUser = JSON.parse(session); showMain(); } else { showLogin(); }
+        }
+
+        function showLogin() { 
+            document.getElementById('mainView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'flex';
+        }
+
+        function showMain() { 
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('mainView').style.display = 'block';
+            
+            // Memastikan fallback nama ditampilkan dengan benar tanpa pesan undefined
+            const displayName = currentUser.fullname || currentUser.nama || 'Pengguna';
+            document.getElementById('userDisplay').innerText = displayName;
+            document.getElementById('welcomeName').innerText = displayName;
+            switchMenu('dashboard');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            startLoading("Mengecek...");
+            if (typeof google === 'undefined') {
+                setTimeout(() => { 
+                    endLoading();
+                    if(u === 'admin' && p === 'admin'){ 
+                        currentUser = {nama:'Administrator', role:'Admin'}; 
+                        localStorage.setItem('eb_session', JSON.stringify(currentUser)); 
+                        showMain(); 
+                    } else { Swal.fire({title:'Kesalahan', text:'Nama pengguna atau kata sandi salah.', icon:'error', customClass:{popup:'swal-minimalist'}}); } 
+                }, 1000);
+            } else {
+                google.script.run.withSuccessHandler(res => { 
+                    endLoading(); 
+                    if(res.success){ localStorage.setItem('eb_session', JSON.stringify(res.user)); currentUser=res.user; showMain(); } 
+                    else { Swal.fire({title:'Kesalahan', text:res.message || 'Nama pengguna atau kata sandi salah.', icon:'error', customClass:{popup:'swal-minimalist'}}); } 
+                })
+                .withFailureHandler(() => { endLoading(); Swal.fire('Kesalahan', 'Gagal memproses permintaan', 'error'); })
+                .loginUser(u, p);
+            }
+        }
+
+        function handleLogout() {
+            Swal.fire({
+                title: 'Konfirmasi Keluar',
+                text: "Apakah Anda yakin ingin keluar?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#4caf50',
+                cancelButtonColor: '#d33',
+                customClass: { popup: 'swal-minimalist' }
+            }).then(r => { 
+                if(r.isConfirmed) { 
+                    localStorage.removeItem('eb_session'); 
+                    currentUser=null; 
+                    
+                    // Reset field dan ikon mata ke kondisi awal
+                    document.getElementById('username').value = '';
+                    const passField = document.getElementById('password');
+                    const toggleIcon = document.getElementById('togglePassword');
+                    passField.value = '';
+                    passField.type = 'password';
+                    if(toggleIcon) { toggleIcon.classList.remove('fa-eye-slash'); toggleIcon.classList.add('fa-eye'); }
+                    
+                    showLogin(); 
+                } 
+            });
+        }
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+
+        function switchMenu(m) {
+            if (typeof google === 'undefined') {
+                const saved = localStorage.getItem('app_settings_mock');
+                if(saved) mockDB.settings = JSON.parse(saved);
+            }
+            applySettings(mockDB.settings);
+
+            document.querySelectorAll('.menu-section').forEach(s => s.style.display = 'none');
+            const activeS = document.getElementById('section-'+m);
+            if(activeS) {
+                activeS.style.display = 'block';
+                activeS.classList.remove('animate__fadeInUp');
+                void activeS.offsetWidth; 
+                activeS.classList.add('animate__fadeInUp');
+            }
+            
+            document.querySelectorAll('#sidebar ul li').forEach(li => li.classList.remove('active'));
+            const menuElem = document.getElementById('menu-'+m);
+            if(menuElem) menuElem.classList.add('active');
+            
+            const titles = { 'dashboard': 'Beranda', 'masuk': 'Surat Masuk', 'keluar': 'Surat Keluar', 'filter': 'Filter Rekapitulasi', 'laporan': 'Laporan Arsip', 'pengaturan': 'Pengaturan Sistem' };
+            document.getElementById('pageTitle').innerText = titles[m] || 'Beranda';
+            
+            if(m === 'filter') { 
+                document.getElementById('fil-periode').value = 'harian';
+                updateFilterInput(); 
+                const filVal = document.getElementById('fil-value');
+                if(filVal) filVal.value = '';
+                closeFilterPreview(); 
+            }
+            if(m === 'laporan') { 
+                document.getElementById('lap-jenis').value = 'SuratMasuk';
+                document.getElementById('lap-periode').value = 'harian';
+                updateLaporanInput(); 
+                const lapVal = document.getElementById('lap-value');
+                if(lapVal) lapVal.value = '';
+                closeReportPreview();
+            }
+            if(m === 'masuk') {
+                const searchEl = document.getElementById('search-sm'); if(searchEl) searchEl.value = '';
+                const yearEl = document.getElementById('filter-year-sm'); if(yearEl) yearEl.value = '';
+            }
+            if(m === 'keluar') {
+                const searchEl = document.getElementById('search-sk'); if(searchEl) searchEl.value = '';
+                const yearEl = document.getElementById('filter-year-sk'); if(yearEl) yearEl.value = '';
+            }
+
+            if(m==='masuk') loadTable('SuratMasuk');
+            if(m==='keluar') loadTable('SuratKeluar');
+            if(m==='dashboard') loadDashboard();
+            if(m==='pengaturan') loadSettings();
+        }
+
+        function startLoading(t="Memproses...") { document.getElementById('loadingText').innerText = t; document.getElementById('loadingOverlay').style.display = 'flex'; }
+        function endLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
+
+        function loadDashboard() {
+            if (typeof google === 'undefined') { applySettings(mockDB.settings); renderStats(null); return; }
+            google.script.run.withSuccessHandler(res => { 
+                endLoading();
+                if(res.success){ 
+                    if(res.settings.app_primary_color !== mockDB.settings.app_primary_color || res.settings.app_secondary_color !== mockDB.settings.app_secondary_color) {
+                         mockDB.settings=res.settings; applySettings(res.settings); 
+                    }
+                    renderStats(res.stats); 
+                } 
+            })
+            .withFailureHandler(() => endLoading())
+            .getDashboardData();
+        }
+
+        function renderStats(stats) {
+            if(stats) {
+                document.getElementById('stat-sm-hari').innerText = stats.masuk.harian;
+                document.getElementById('stat-sm-bulan').innerText = stats.masuk.bulanan;
+                document.getElementById('stat-sm-tahun').innerText = stats.masuk.tahunan;
+                document.getElementById('stat-sk-hari').innerText = stats.keluar.harian;
+                document.getElementById('stat-sk-bulan').innerText = stats.keluar.bulanan;
+                document.getElementById('stat-sk-tahun').innerText = stats.keluar.tahunan;
+                initCharts(stats);
+            } else { initCharts(); }
+        }
+
+        function initCharts(stats = null) {
+            const dataM = stats ? [stats.masuk.harian, stats.masuk.bulanan, stats.masuk.tahunan] : [0,0,0];
+            const dataK = stats ? [stats.keluar.harian, stats.keluar.bulanan, stats.keluar.tahunan] : [0,0,0];
+            
+            if(charts.m) charts.m.destroy(); 
+            if(charts.k) charts.k.destroy(); 
+            if(charts.p) charts.p.destroy(); // Hancurkan chart donat jika sudah ada
+
+            const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--secondary-color').trim() || '#4caf50';
+            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#ffeb3b';
+            
+            charts.m = new Chart(document.getElementById('chartMasuk'), { 
+                type: 'bar', 
+                data: { labels: ['Harian','Bulanan','Tahunan'], datasets: [{label:'Surat Masuk',data:dataM,backgroundColor:secondaryColor, borderRadius: 5}] },
+                options: { plugins: { legend: { display: false } } } 
+            });
+            
+            charts.k = new Chart(document.getElementById('chartKeluar'), { 
+                type: 'line', 
+                data: { labels: ['Harian','Bulanan','Tahunan'], datasets: [{label:'Surat Keluar',data:dataK,borderColor:primaryColor, backgroundColor: 'rgba(255, 235, 59, 0.2)', fill: true, tension: 0.4}] },
+                options: { plugins: { legend: { display: false } } }
+            });
+
+            // Inisialisasi Grafik ke-3 (Doughnut Chart) dengan penahan error
+            const perbandinganCanvas = document.getElementById('chartPerbandingan');
+            if (perbandinganCanvas) {
+                const totalM = stats ? stats.masuk.tahunan : 0;
+                const totalK = stats ? stats.keluar.tahunan : 0;
+                const isDark = document.body.classList.contains('dark-mode');
+                
+                charts.p = new Chart(perbandinganCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Total Surat Masuk', 'Total Surat Keluar'],
+                        datasets: [{
+                            data: [totalM, totalK],
+                            backgroundColor: [secondaryColor, primaryColor],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        plugins: { 
+                            legend: { position: 'bottom', labels: { color: isDark ? '#e0e0e0' : '#333' } } 
+                        } 
+                    }
+                });
+            }
+        }
+
+        // Penyelamat format tanggal ke DD-MM-YYYY secara dinamis
+        function formatDateID(val) {
+            if(!val) return "-";
+            const parts = String(val).split("T")[0].split("-");
+            if(parts.length === 3 && parts[0].length === 4) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`; 
+            }
+            return val;
+        }
+
+        function filterTable(type) {
+            const isSM = type === 'SM';
+            const searchVal = document.getElementById(isSM ? 'search-sm' : 'search-sk').value.toLowerCase();
+            const yearVal = document.getElementById(isSM ? 'filter-year-sm' : 'filter-year-sk').value;
+            const baseData = isSM ? (currentData.sm || []) : (currentData.sk || []);
+            
+            const filtered = baseData.filter(item => {
+                const matchYear = !yearVal || (item.tanggal && item.tanggal.startsWith(yearVal));
+                const strToSearch = Object.values(item).join(' ').toLowerCase();
+                const matchSearch = !searchVal || strToSearch.includes(searchVal);
+                return matchYear && matchSearch;
+            });
+            
+            renderTable(filtered, isSM ? 'SuratMasuk' : 'SuratKeluar');
+        }
+
+        function loadTable(type) {
+            const tbody = document.getElementById(type === 'SuratMasuk' ? 'table-sm' : 'table-sk');
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center">Memuat...</td></tr>';
+            if (typeof google === 'undefined') { 
+                let data = mockDB[type==='SuratMasuk'?'sm':'sk'];
+                data.sort((a,b) => { let da = new Date(a.tanggal).getTime(); let db = new Date(b.tanggal).getTime(); return (isNaN(db)?0:db) - (isNaN(da)?0:da); });
+                renderTable(data, type); 
+                return; 
+            }
+            google.script.run.withSuccessHandler(res => { 
+                if(!res || !res.data) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Gagal memuat format data</td></tr>';
+                    return;
+                }
+                let data = res.data;
+                // Mengurutkan dari terbaru ke terlama secara aman
+                data.sort((a,b) => { let da = new Date(a.tanggal).getTime(); let db = new Date(b.tanggal).getTime(); return (isNaN(db)?0:db) - (isNaN(da)?0:da); });
+                currentData[type==='SuratMasuk'?'sm':'sk']=data; 
+                renderTable(data, type); 
+            }).withFailureHandler(() => {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Koneksi backend gagal, muat ulang halaman.</td></tr>';
+            }).getData(type);
+        }
+
+        function renderTable(data, type) {
+            const tbody = document.getElementById(type === 'SuratMasuk' ? 'table-sm' : 'table-sk');
+            tbody.innerHTML = data.length === 0 ? '<tr><td colspan="7" class="text-center">Kosong</td></tr>' : '';
+            data.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = type === 'SuratMasuk' ? `
+                    <td>${formatDateID(item.tanggal)}</td><td class="fw-bold">${item.nomor_surat}</td><td>${item.perihal}</td><td>${item.asal_surat}</td>
+                    <td>${item.file_url && item.file_url !== '#' ? `<a href="${item.file_url}" target="_blank" class="text-success"><i class="fas fa-eye"></i></a>` : '-'}</td>
+                    <td><button class="btn btn-sm btn-light me-1" onclick="prepareEdit('SM','${item.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-light me-1" onclick="printDisposisi('SM','${item.id}')"><i class="fas fa-print"></i></button><button class="btn btn-sm btn-light text-danger" onclick="handleDelete('SuratMasuk','${item.id}')"><i class="fas fa-trash"></i></button></td>
+                ` : `
+                    <td>${formatDateID(item.tanggal)}</td><td class="fw-bold">${item.nomor_surat}</td><td>${item.perihal}</td><td>${item.sifat}</td><td>${item.tujuan || '-'}</td>
+                    <td>${item.file_url && item.file_url !== '#' ? `<a href="${item.file_url}" target="_blank" class="text-success"><i class="fas fa-eye"></i></a>` : '-'}</td>
+                    <td><button class="btn btn-sm btn-light me-1" onclick="prepareEdit('SK','${item.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-light me-1" onclick="printDisposisi('SK','${item.id}')"><i class="fas fa-print"></i></button><button class="btn btn-sm btn-light text-danger" onclick="handleDelete('SuratKeluar','${item.id}')"><i class="fas fa-trash"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function handleDelete(t, id) {
+            Swal.fire({
+                title: 'Hapus Data?', text: "Data tidak dapat dikembalikan.", icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', cancelButtonColor: '#adb5bd', confirmButtonText: 'Hapus', cancelButtonText: 'Batal'
+            }).then(r => { if(r.isConfirmed){ startLoading("Menghapus..."); if(typeof google==='undefined'){ mockDB[t==='SuratMasuk'?'sm':'sk']=mockDB[t==='SuratMasuk'?'sm':'sk'].filter(x=>x.id.toString()!==id.toString()); endLoading(); loadTable(t); Swal.fire('Berhasil', 'Data dihapus', 'success'); } else { google.script.run.withSuccessHandler(()=>{ endLoading(); loadTable(t); loadDashboard(); Swal.fire('Berhasil', 'Data dihapus', 'success'); }).deleteData(t, id); } } });
+        }
+
+        function prepareAdd(type) {
+            if (type === 'SM') { document.getElementById('formSM').reset(); document.getElementById('sm-id').value = ""; document.getElementById('modalTitleSM').innerText = "Tambah Surat Masuk"; bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSM')).show(); } 
+            else { document.getElementById('formSK').reset(); document.getElementById('sk-id').value = ""; document.getElementById('modalTitleSK').innerText = "Tambah Surat Keluar"; bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSK')).show(); }
+        }
+
+        function prepareEdit(type, id) {
+            const list = type === 'SM' ? currentData.sm : currentData.sk;
+            const item = list.find(x => x.id.toString() === id.toString());
+            if(!item) return;
+            if (type === 'SM') { document.getElementById('formSM').reset(); document.getElementById('sm-id').value = String(item.id); document.getElementById('sm-tanggal').value = item.tanggal; document.getElementById('sm-nomor').value = item.nomor_surat; document.getElementById('sm-perihal').value = item.perihal; document.getElementById('sm-asal').value = item.asal_surat; document.getElementById('sm-ket').value = item.keterangan || ""; document.getElementById('modalTitleSM').innerText = "Edit Surat Masuk"; bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSM')).show(); } 
+            else { document.getElementById('formSK').reset(); document.getElementById('sk-id').value = String(item.id); document.getElementById('sk-tanggal').value = item.tanggal; document.getElementById('sk-nomor').value = item.nomor_surat; document.getElementById('sk-perihal').value = item.perihal; document.getElementById('sk-pengolah').value = item.pengolah; document.getElementById('sk-sifat').value = item.sifat; document.getElementById('sk-tujuan').value = item.tujuan; document.getElementById('modalTitleSK').innerText = "Edit Surat Keluar"; bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSK')).show(); }
+        }
+
+        async function handleSubmitSM(e) {
+            e.preventDefault(); const id = document.getElementById('sm-id').value; startLoading("Menyimpan...");
+            const data = { id: id, tanggal: document.getElementById('sm-tanggal').value, nomor_surat: document.getElementById('sm-nomor').value, perihal: document.getElementById('sm-perihal').value, asal_surat: document.getElementById('sm-asal').value, keterangan: document.getElementById('sm-ket').value };
+            const file = document.getElementById('sm-file').files[0]; if(file){ data.fileName=file.name; data.fileData=await toBase64(file); }
+            if(typeof google === 'undefined'){ if(id && id.trim() !== ""){ const idx=mockDB.sm.findIndex(x=>String(x.id) === String(id)); if(idx !== -1) mockDB.sm[idx]={...mockDB.sm[idx],...data}; } else { data.id = String(Date.now()); mockDB.sm.push(data); } setTimeout(()=>{ endLoading(); bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSM')).hide(); loadTable('SuratMasuk'); Swal.fire('Berhasil', 'Data disimpan', 'success'); }, 300); } 
+            else { google.script.run.withSuccessHandler(()=>{ endLoading(); bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSM')).hide(); loadTable('SuratMasuk'); loadDashboard(); Swal.fire('Berhasil', 'Data disimpan', 'success'); }).saveSuratMasuk(data); }
+        }
+
+        async function handleSubmitSK(e) {
+            e.preventDefault(); const id = document.getElementById('sk-id').value; startLoading("Menyimpan...");
+            const data = { id: id, tanggal: document.getElementById('sk-tanggal').value, nomor_surat: document.getElementById('sk-nomor').value, perihal: document.getElementById('sk-perihal').value, pengolah: document.getElementById('sk-pengolah').value, sifat: document.getElementById('sk-sifat').value, tujuan: document.getElementById('sk-tujuan').value };
+            const file = document.getElementById('sk-file').files[0]; if(file){ data.fileName=file.name; data.fileData=await toBase64(file); }
+            if(typeof google === 'undefined'){ if(id && id.trim() !== ""){ const idx=mockDB.sk.findIndex(x=>String(x.id) === String(id)); if(idx !== -1) mockDB.sk[idx]={...mockDB.sk[idx],...data}; } else { data.id = String(Date.now()); mockDB.sk.push(data); } setTimeout(()=>{ endLoading(); bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSK')).hide(); loadTable('SuratKeluar'); Swal.fire('Berhasil', 'Data disimpan', 'success'); }, 300); } 
+            else { google.script.run.withSuccessHandler(()=>{ endLoading(); bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSK')).hide(); loadTable('SuratKeluar'); loadDashboard(); Swal.fire('Berhasil', 'Data disimpan', 'success'); }).saveSuratKeluar(data); }
+        }
+
+        // --- Helper Ekstrak Nilai Filter & Laporan ---
+        function getFilterValue() {
+            const p = document.getElementById('fil-periode').value;
+            if (p === 'harian') {
+                const el = document.getElementById('fil-value');
+                return el ? el.value : '';
+            } else if (p === 'bulanan') {
+                const b = document.getElementById('fil-bulan');
+                const t = document.getElementById('fil-tahun');
+                if (b && t && b.value && t.value) return `${t.value}-${b.value}`;
+            }
+            return '';
+        }
+
+        function getLaporanValue() {
+            const p = document.getElementById('lap-periode').value;
+            if (p === 'harian' || p === 'tahunan') {
+                const el = document.getElementById('lap-value');
+                return el ? el.value : '';
+            } else if (p === 'bulanan') {
+                const b = document.getElementById('lap-bulan');
+                const t = document.getElementById('lap-tahun');
+                if (b && t && b.value && t.value) return `${t.value}-${b.value}`;
+            }
+            return '';
+        }
+
+        // --- Filter Rekap ---
+        function updateFilterInput() {
+            const p = document.getElementById('fil-periode').value;
+            const c = document.getElementById('fil-value-container');
+            if(p==='harian') {
+                c.innerHTML='<label class="small">Tanggal</label><input type="date" id="fil-value" class="form-control" required>';
+            } else {
+                c.innerHTML = `
+                    <div class="row g-2">
+                        <div class="col-7">
+                            <label class="small">Bulan</label>
+                            <select id="fil-bulan" class="form-select">
+                                <option value="01">Januari</option>
+                                <option value="02">Februari</option>
+                                <option value="03">Maret</option>
+                                <option value="04">April</option>
+                                <option value="05">Mei</option>
+                                <option value="06">Juni</option>
+                                <option value="07">Juli</option>
+                                <option value="08">Agustus</option>
+                                <option value="09">September</option>
+                                <option value="10">Oktober</option>
+                                <option value="11">November</option>
+                                <option value="12">Desember</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="small">Tahun</label>
+                            <input type="number" id="fil-tahun" class="form-control" value="${new Date().getFullYear()}">
+                        </div>
+                    </div>
+                `;
+            }
+            closeFilterPreview();
+        }
+
+        function closeFilterPreview() {
+            const el = document.getElementById('filterPreviewContainer');
+            if(el) el.style.display = 'none';
+        }
+
+        function closeReportPreview() {
+            const el = document.getElementById('reportPreviewContainer');
+            if(el) el.style.display = 'none';
+        }
+
+        function viewFilterRecap() {
+            const val = getFilterValue();
+            const p = document.getElementById('fil-periode').value;
+            const tbody = document.getElementById('table-filter-recap');
+            const totalEl = document.getElementById('fil-total-all');
+            
+            if(!val) return Swal.fire('Kesalahan', 'Pilih atau lengkapi periode', 'warning');
+            
+            const list = currentData.sk || [];
+            const filtered = list.filter(item => p === 'harian' ? item.tanggal === val : item.tanggal.startsWith(val));
+            let totalAll = 0;
+            
+            tbody.innerHTML = perihalOptions.map((label, i) => { const count = filtered.filter(x => x.perihal === label).length; totalAll += count; return `<tr><td class="text-center">${i+1}</td><td>${label}</td><td class="text-center fw-bold">${count}</td><td></td></tr>`; }).join('');
+            totalEl.innerText = totalAll;
+            
+            document.getElementById('filterPreviewContainer').style.display = 'block';
+        }
+
+        function printFilterRecap() {
+            const val = getFilterValue();
+            const p = document.getElementById('fil-periode').value;
+            if(!val) return;
+            const filtered = (currentData.sk || []).filter(item => p === 'harian' ? item.tanggal === val : item.tanggal.startsWith(val));
+            const s = mockDB.settings || {};
+            const tglCetak = formatPeriodeIndo(s.tanggal_cetak || new Date().toISOString().split('T')[0], 'harian');
+            let totalAll = 0;
+            const rows = perihalOptions.map((label, i) => { const count = filtered.filter(x => x.perihal === label).length; totalAll += count; return `<tr><td style="border:1px solid #000; text-align:center; padding:3px;">${i+1}</td><td style="border:1px solid #000; padding:3px; font-size: 0.72rem; text-align: left;">${label}</td><td style="border:1px solid #000; text-align:center; padding:3px; font-weight:bold;">${count}</td><td style="border:1px solid #000; padding:3px;"></td></tr>`; }).join('');
+
+            document.getElementById('printArea').innerHTML = `
+                <div style="font-family: Arial, sans-serif; padding: 20px; text-align: center; color: #000;">
+                    <h3 style="margin-bottom:2px; text-transform: uppercase;">REALISASI REKAPITULASI SURAT KELUAR</h3>
+                    <h4 style="margin-top:2px; margin-bottom:10px; text-transform: uppercase;">KECAMATAN AMUNTAI TENGAH<br>KELURAHAN KEBUN SARI</h4>
+                    <p style="margin:0; font-size: 0.8rem;">Periode: ${formatPeriodeIndo(val, p)}</p>
+                    <table style="width:100%; border-collapse:collapse; font-size: 0.7rem; margin: 10px auto;">
+                        <thead><tr style="background:#eee;"><th style="border:1px solid #000; padding:5px; width:30px;">No</th><th style="border:1px solid #000; padding:5px;">Jenis surat pelayanan</th><th style="border:1px solid #000; padding:5px; width:60px;">Jumlah</th><th style="border:1px solid #000; padding:5px; width:120px;">Keterangan</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                        <tfoot style="font-weight:bold;"><tr><td colspan="2" style="border:1px solid #000; padding:5px; text-align:right;">TOTAL KESELURUHAN</td><td style="border:1px solid #000; padding:5px; text-align:center;">${totalAll}</td><td style="border:1px solid #000; padding:5px;"></td></tr></tfoot>
+                    </table>
+                    <div style="margin-top: 30px; float: right; text-align: center; width: 320px; font-size: 0.9rem; line-height: 1.4;">
+                        <div style="margin-bottom: 60px;">${s.tempat_cetak || 'Banjarmasin'}, ${tglCetak}<br>Mengetahui,<br>Lurah Kebun Sari</div>
+                        <div><span style="font-weight: bold; text-decoration: underline; white-space: nowrap;">${s.lurah_nama || '...'}</span><br>${s.lurah_pangkat ? s.lurah_pangkat + '<br>' : ''}NIP. ${s.lurah_nip || '...'}</div>
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            `;
+            window.print();
+        }
+
+        // --- Laporan ---
+        function updateLaporanInput() {
+            const p=document.getElementById('lap-periode').value;
+            const c=document.getElementById('lap-value-container');
+            if(p==='harian') {
+                c.innerHTML='<label class="small">Tanggal</label><input type="date" id="lap-value" class="form-control" required>';
+            } else if(p==='bulanan') {
+                c.innerHTML=`
+                    <div class="row g-2">
+                        <div class="col-7">
+                            <label class="small">Bulan</label>
+                            <select id="lap-bulan" class="form-select" required>
+                                <option value="01">Januari</option>
+                                <option value="02">Februari</option>
+                                <option value="03">Maret</option>
+                                <option value="04">April</option>
+                                <option value="05">Mei</option>
+                                <option value="06">Juni</option>
+                                <option value="07">Juli</option>
+                                <option value="08">Agustus</option>
+                                <option value="09">September</option>
+                                <option value="10">Oktober</option>
+                                <option value="11">November</option>
+                                <option value="12">Desember</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="small">Tahun</label>
+                            <input type="number" id="lap-tahun" class="form-control" value="${new Date().getFullYear()}" required>
+                        </div>
+                    </div>`;
+            } else {
+                c.innerHTML='<label class="small">Tahun</label><input type="number" id="lap-value" class="form-control" placeholder="2026" min="2000" required>';
+            }
+            closeReportPreview();
+        }
+
+        function viewReport() {
+            const type = document.getElementById('lap-jenis').value;
+            const p = document.getElementById('lap-periode').value;
+            const val = getLaporanValue();
+            
+            if(!val) return Swal.fire('Kesalahan', 'Pilih atau lengkapi periode', 'warning');
+            
+            const list = type === 'SuratMasuk' ? currentData.sm : currentData.sk;
+            let filtered = list.filter(item => item.tanggal.startsWith(val));
+            filtered.sort((a,b) => new Date(b.tanggal) - new Date(a.tanggal));
+            
+            const header = document.getElementById('reportPreviewHeader');
+            const body = document.getElementById('reportPreviewBody');
+            
+            if (type === 'SuratMasuk') {
+                header.innerHTML = `<tr><th>No</th><th>Tanggal</th><th>No Surat</th><th>Perihal</th><th>Asal</th></tr>`;
+                body.innerHTML = filtered.map((item, i) => `<tr><td>${i+1}</td><td>${formatDateID(item.tanggal)}</td><td>${item.nomor_surat}</td><td>${item.perihal}</td><td>${item.asal_surat}</td></tr>`).join('');
+            } else {
+                header.innerHTML = `<tr><th>No</th><th>Tanggal</th><th>No Surat</th><th>Perihal</th><th>Tujuan</th></tr>`;
+                body.innerHTML = filtered.map((item, i) => `<tr><td>${i+1}</td><td>${formatDateID(item.tanggal)}</td><td>${item.nomor_surat}</td><td>${item.perihal}</td><td>${item.tujuan}</td></tr>`).join('');
+            }
+            
+            document.getElementById('reportPreviewContainer').style.display = 'block';
+        }
+
+        function printReport() {
+            const type = document.getElementById('lap-jenis').value;
+            const p = document.getElementById('lap-periode').value;
+            const val = getLaporanValue();
+            if(!val) return;
+            let filtered = (type === 'SuratMasuk' ? currentData.sm : currentData.sk).filter(item => item.tanggal.startsWith(val));
+            filtered.sort((a,b) => new Date(b.tanggal) - new Date(a.tanggal));
+            const s = mockDB.settings || {};
+            const tglCetak = formatPeriodeIndo(s.tanggal_cetak || new Date().toISOString().split('T')[0], 'harian');
+            
+            let headerTable = type === 'SuratMasuk' ? 
+                `<tr style="background:#f2f2f2;"><th style="border:1px solid #000; padding:5px; text-align: center; width: 30px;">No</th><th style="border:1px solid #000; padding:5px; text-align: center; width: 90px; white-space: nowrap;">Tanggal</th><th style="border:1px solid #000; padding:5px; text-align: center; width: 110px;">No Surat</th><th style="border:1px solid #000; padding:5px; text-align: center;">Perihal</th><th style="border:1px solid #000; padding:5px; text-align: center; width: 150px;">Asal Surat</th></tr>` :
+                `<tr style="background:#f2f2f2;"><th style="border:1px solid #000; padding:5px; text-align: center; width: 30px;">No</th><th style="border:1px solid #000; padding:5px; text-align: center; width: 90px; white-space: nowrap;">Tanggal</th><th style="border:1px solid #000; padding:5px; text-align: center; width: 110px;">No Surat</th><th style="border:1px solid #000; padding:5px; text-align: center;">Perihal</th><th style="border:1px solid #000; padding:5px; text-align: center; width: 150px;">Tujuan</th></tr>`;
+            
+            let rows = filtered.map((item, i) => {
+                return `<tr><td style="border:1px solid #000; text-align:center; padding:5px;">${i+1}</td><td style="border:1px solid #000; text-align:center; padding:5px; white-space: nowrap;">${formatDateID(item.tanggal)}</td><td style="border:1px solid #000; padding:5px; font-weight:bold;">${item.nomor_surat}</td><td style="border:1px solid #000; padding:5px; text-align: left;">${item.perihal}</td><td style="border:1px solid #000; padding:5px;">${type==='SuratMasuk'?item.asal_surat:item.tujuan}</td></tr>`;
+            }).join('');
+
+            document.getElementById('printArea').innerHTML = `
+                <div style="font-family: Arial, sans-serif; padding: 30px; text-align: center; color: #000;">
+                    <h3 style="margin-bottom:2px; text-transform: uppercase;">LAPORAN REKAPITULASI ${type === 'SuratMasuk' ? 'SURAT MASUK' : 'SURAT KELUAR'}</h3>
+                    <h4 style="margin-top:2px; margin-bottom:15px; text-transform: uppercase;">KECAMATAN AMUNTAI TENGAH<br>KELURAHAN KEBUN SARI</h4>
+                    <p style="font-size: 0.9rem;">Periode: ${formatPeriodeIndo(val, p)}</p>
+                    <table style="width:100%; border-collapse:collapse; font-size: 0.75rem; margin: 15px auto;">
+                        <thead>${headerTable}</thead>
+                        <tbody>${rows || '<tr><td colspan="5" style="border:1px solid #000; padding:10px;">Tidak ada data ditemukan</td></tr>'}</tbody>
+                        <tfoot style="font-weight:bold;"><tr><td colspan="4" style="border:1px solid #000; padding:5px; text-align:right;">TOTAL JUMLAH DOKUMEN</td><td style="border:1px solid #000; padding:5px; text-align:center;">${filtered.length}</td></tr></tfoot>
+                    </table>
+                    <div style="float: right; text-align: center; width: 320px; margin-top: 30px; font-size: 0.9rem; line-height: 1.4;">
+                        <div style="margin-bottom: 60px;">${s.tempat_cetak || 'Banjarmasin'}, ${tglCetak}<br>Mengetahui,<br>Lurah Kebun Sari</div>
+                        <div><span style="font-weight: bold; text-decoration: underline; white-space: nowrap;">${s.lurah_nama || '...'}</span><br>${s.lurah_pangkat ? s.lurah_pangkat + '<br>' : ''}NIP. ${s.lurah_nip || '...'}</div>
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            `;
+            window.print();
+        }
+
+        function formatPeriodeIndo(val, p) {
+            if(!val) return "";
+            const bulanIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            const parts = val.split('-');
+            if(p === 'harian') return `${parts[2]} ${bulanIndo[parseInt(parts[1])-1]} ${parts[0]}`;
+            if(p === 'bulanan') return `${bulanIndo[parseInt(parts[1])-1]} ${parts[0]}`;
+            return val;
+        }
+
+        function printDisposisi(type, id) {
+            const list = type === 'SM' ? currentData.sm : currentData.sk;
+            const item = list.find(x => x.id.toString() === id.toString());
+            const s = mockDB.settings || {};
+            const tglVal = s.tanggal_cetak || new Date().toISOString().split('T')[0];
+            const tgl = formatPeriodeIndo(tglVal, 'harian');
+            const labelDisposisi = type === 'SM' ? 'SURAT MASUK' : 'SURAT KELUAR';
+
+            document.getElementById('printArea').innerHTML = `
+                <div style="font-family: Arial, sans-serif; padding: 10px; border: 1.5px solid #000; width: 100%; max-width: 580px; margin: auto; background: #fff; font-size: 0.72rem; color: #000;">
+                    <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000;">
+                        <tr><td colspan="4" style="text-align: center; border: 1.5px solid #000; padding: 5px; font-weight: bold; font-size: 0.95rem; text-transform: uppercase;">LEMBAR DISPOSISI ${labelDisposisi}</td></tr>
+                        <tr><td style="width: 20%; border: 1.5px solid #000; padding: 3px;">Surat Dari :</td><td style="width: 30%; border: 1.5px solid #000; padding: 3px;">${type === 'SM' ? item.asal_surat : 'Internal'}</td><td style="width: 20%; border: 1.5px solid #000; padding: 3px;">Diterima Tgl :</td><td style="width: 30%; border: 1.5px solid #000; padding: 3px;">${formatDateID(item.tanggal)}</td></tr>
+                        <tr><td style="border: 1.5px solid #000; padding: 3px;">No Surat :</td><td style="border: 1.5px solid #000; padding: 3px;">${item.nomor_surat}</td><td style="border: 1.5px solid #000; padding: 3px;">Tujuan :</td><td style="border: 1.5px solid #000; padding: 3px;">${type === 'SK' ? (item.tujuan || '...') : 'Internal'}</td></tr>
+                        <tr><td style="border: 1.5px solid #000; padding: 3px;">Tgl Surat :</td><td style="border: 1.5px solid #000; padding: 3px;">${formatDateID(item.tanggal)}</td><td colspan="2" style="border: 1.5px solid #000; padding: 3px;"><strong>Sifat :</strong><span style="margin-left:5px;">&#9744; Biasa</span><span style="margin-left:5px;">&#9744; Penting</span><span style="margin-left:5px;">&#9744; Segera</span></td></tr>
+                        <tr><td colspan="4" style="border: 1.5px solid #000; padding: 5px;"><strong>Perihal :</strong><br>${item.perihal}</td></tr>
+                        <tr><td colspan="2" style="border: 1.5px solid #000; padding: 4px; height: 100px; vertical-align: top;"><strong>Diteruskan Kepada :</strong><br><div style="margin-top: 2px; line-height: 1.5;">1. ........................................<br>2. ........................................<br>3. ........................................</div></td><td colspan="2" style="border: 1.5px solid #000; padding: 4px; vertical-align: top;"><strong>Harap :</strong><br><div style="margin-top: 2px; line-height: 1.5;">&#9744; Tanggapan/Saran<br>&#9744; Proses Lanjut<br>&#9744; Koordinasi</div></td></tr>
+                        <tr><td colspan="4" style="border: 1.5px solid #000; padding: 5px; height: 50px; vertical-align: top;"><strong>Catatan :</strong><br><div style="margin-top: 3px; border-bottom: 1px dotted #999; height: 14px;"></div></td></tr>
+                    </table>
+                    <div style="margin-top: 15px; float: right; text-align: center; width: 320px; line-height: 1.4;">
+                        <div style="margin-bottom: 50px;">${s.tempat_cetak || 'Banjarmasin'}, ${tgl}<br>Mengetahui,<br>Lurah Kebun Sari</div>
+                        <div><span style="font-weight: bold; text-decoration: underline; white-space: nowrap;">${s.lurah_nama || '...'}</span><br>${s.lurah_pangkat ? s.lurah_pangkat + '<br>' : ''}NIP. ${s.lurah_nip || '...'}</div>
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            `;
+            window.print();
+        }
+
+        function loadSettings() { 
+            if(typeof google!=='undefined') {
+                google.script.run.withSuccessHandler(res=> { 
+                    mockDB.settings = res; document.getElementById('set-lurah-nama').value=res.lurah_nama; document.getElementById('set-lurah-pangkat').value=res.lurah_pangkat || ''; document.getElementById('set-lurah-nip').value=res.lurah_nip; document.getElementById('set-tempat').value=res.tempat_cetak; document.getElementById('set-tanggal-cetak').value=res.tanggal_cetak;
+                    document.getElementById('set-color-p').value = res.app_primary_color || "#ffeb3b"; document.getElementById('set-color-s').value = res.app_secondary_color || "#4caf50";
+                    applySettings(res); 
+                }).getSettings(); 
+            } else {
+                const res = mockDB.settings; document.getElementById('set-lurah-nama').value=res.lurah_nama; document.getElementById('set-lurah-pangkat').value=res.lurah_pangkat || ''; document.getElementById('set-lurah-nip').value=res.lurah_nip; document.getElementById('set-tempat').value=res.tempat_cetak; document.getElementById('set-tanggal-cetak').value=res.tanggal_cetak;
+            }
+        }
+
+        function saveThemeSettings() {
+            const p = document.getElementById('set-color-p').value;
+            const s = document.getElementById('set-color-s').value;
+            startLoading("Menyimpan...");
+            
+            // Simpan permanen secara lokal agar tetap diingat saat refresh
+            localStorage.setItem('app_settings_theme', JSON.stringify({app_primary_color: p, app_secondary_color: s}));
+            
+            if (typeof google === 'undefined') {
+                setTimeout(() => { endLoading(); mockDB.settings.app_primary_color = p; mockDB.settings.app_secondary_color = s; localStorage.setItem('app_settings_mock', JSON.stringify(mockDB.settings)); applySettings(mockDB.settings); Swal.fire('Berhasil', 'Warna disimpan', 'success'); }, 800);
+            } else {
+                google.script.run.withSuccessHandler(() => { endLoading(); mockDB.settings.app_primary_color = p; mockDB.settings.app_secondary_color = s; applySettings(mockDB.settings); Swal.fire('Berhasil', 'Warna disimpan', 'success'); }).updateSettings({ app_primary_color: p, app_secondary_color: s });
+            }
+        }
+
+        function saveSignatureSettings() { 
+            const d={ lurah_nama:document.getElementById('set-lurah-nama').value, lurah_pangkat:document.getElementById('set-lurah-pangkat').value, lurah_nip:document.getElementById('set-lurah-nip').value, tempat_cetak:document.getElementById('set-tempat').value, tanggal_cetak:document.getElementById('set-tanggal-cetak').value }; 
+            startLoading("Menyimpan..."); 
+            if(typeof google==='undefined'){ setTimeout(()=>{ endLoading(); mockDB.settings={...mockDB.settings,...d}; localStorage.setItem('app_settings_mock', JSON.stringify(mockDB.settings)); Swal.fire('Berhasil', 'Pengaturan disimpan', 'success'); },500); } 
+            else { 
+                google.script.run.withSuccessHandler(()=>{ 
+                    endLoading(); 
+                    // Update cache lokal langsung setelah disimpan agar tidak perlu refresh halaman
+                    mockDB.settings = {...mockDB.settings, ...d}; 
+                    Swal.fire('Berhasil', 'Pengaturan disimpan', 'success'); 
+                }).updateSettings(d); 
+            } 
+        }
+
+        function applySettings(s) { 
+            // Cek warna dari cache agar tidak kembali ke default saat load awal
+            const localTheme = JSON.parse(localStorage.getItem('app_settings_theme') || '{}');
+            const pColor = localTheme.app_primary_color || (s ? s.app_primary_color : null);
+            const sColor = localTheme.app_secondary_color || (s ? s.app_secondary_color : null);
+
+            if(pColor) document.documentElement.style.setProperty('--primary-color', pColor); 
+            if(sColor) document.documentElement.style.setProperty('--secondary-color', sColor); 
+        }
+
+        function updateThemePreview() { document.documentElement.style.setProperty('--primary-color', document.getElementById('set-color-p').value); document.documentElement.style.setProperty('--secondary-color', document.getElementById('set-color-s').value); }
+        function handleUpdatePassword(e){ e.preventDefault(); startLoading("Memperbarui..."); if(typeof google === 'undefined') { setTimeout(() => { endLoading(); Swal.fire('Sukses', 'Password diperbarui', 'success'); }, 500); } else { google.script.run.withSuccessHandler(()=>{ endLoading(); Swal.fire('Sukses', 'Password diperbarui', 'success'); }).updateSettings({new_password:document.getElementById('set-new-pass').value}); } }
+        function toBase64(f) { return new Promise((resolve) => { const r=new FileReader(); r.readAsDataURL(f); r.onload=()=>resolve(r.result); }); }
+    </script>
+</body>
+</html>
